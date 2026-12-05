@@ -34,7 +34,7 @@ if (in_array($origin, $allowed_origins, true)) {
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, X-Upload-Secret');
 header('Cache-Control: no-store, no-cache, must-revalidate');
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=UTF-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
@@ -171,6 +171,8 @@ if ($successCount === 0) {
     exit;
 }
 
+require_once __DIR__ . '/seo-meta.php';
+
 // Locate template shell to generate static HTML for the post
 $postSlug = ($action === 'add' ? ($data['post']['slug'] ?? null) : ($data['post']['slug'] ?? $data['slug'] ?? null));
 if ($postSlug) {
@@ -190,19 +192,7 @@ if ($postSlug) {
 
     if ($shell && $action !== 'delete') {
         $postData = ($action === 'add' ? $data['post'] : array_merge($data['post'] ?? [], ['slug' => $postSlug]));
-        $title = htmlspecialchars($postData['metaTitle'] ?? $postData['title'] ?? 'Article') . ' | Telly Filmy';
-        $desc = htmlspecialchars($postData['metaDescription'] ?? $postData['excerpt'] ?? '');
-        $img = htmlspecialchars($postData['imageUrl'] ?? '/logo.png');
-        if (!preg_match('#^https?://#i', $img)) {
-            $img = 'https://www.tellyfilmy.com' . $img;
-        }
-        $postUrl = 'https://www.tellyfilmy.com/posts/' . htmlspecialchars($postSlug);
-
-        $customHtml = preg_replace('#<title>.*?</title>#is', '<title>' . $title . '</title>', $shell, 1);
-        $customHtml = preg_replace('#<meta property="og:title" content=".*?"#is', '<meta property="og:title" content="' . $title . '"', $customHtml, 1);
-        $customHtml = preg_replace('#<meta property="og:description" content=".*?"#is', '<meta property="og:description" content="' . $desc . '"', $customHtml, 1);
-        $customHtml = preg_replace('#<meta property="og:image" content=".*?"#is', '<meta property="og:image" content="' . $img . '"', $customHtml, 1);
-        $customHtml = preg_replace('#<meta property="og:url" content=".*?"#is', '<meta property="og:url" content="' . $postUrl . '"', $customHtml, 1);
+        $customHtml = tf_apply_post_seo($shell, is_array($postData) ? $postData : [], $postSlug);
 
         $postDirs = [
             __DIR__ . '/posts',

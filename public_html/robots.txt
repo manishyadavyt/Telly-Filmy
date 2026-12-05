@@ -1,9 +1,24 @@
+# Telly Filmy crawl rules
+# Preferred host: https://www.tellyfilmy.com
+# Public articles, categories and assets are allowed.
+# /admin is crawlable on purpose so Google can see its noindex tag.
+# /api and /private are not public pages.
+
 User-agent: *
 Allow: /
-Disallow: /admin/
+Allow: /posts/
+Allow: /category/
+Allow: /images/
+Allow: /uploads/
+Allow: /*.css$
+Allow: /*.js$
+Allow: /*.png$
+Allow: /*.jpg$
+Allow: /*.jpeg$
+Allow: /*.webp$
+Allow: /*.svg$
+Allow: /*.woff2$
 Disallow: /api/
 Disallow: /private/
-Disallow: /*?search=*
 
 Sitemap: https://www.tellyfilmy.com/sitemap.xml
-Sitemap: https://www.tellyfilmy.com/feed.xml

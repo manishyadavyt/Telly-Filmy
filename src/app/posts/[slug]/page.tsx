@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { ArticleJsonLd, BreadcrumbJsonLd } from '@/components/json-ld';
 import { getCategorySlug, findCategoryBySlug } from '@/lib/categories';
 import { SinglePostContent } from '@/components/single-post-content';
+import { SITE_URL, metaDescription, preferredCanonical, withBrandTitle } from '@/lib/site';
 
 export async function generateStaticParams() {
   const posts = await getPosts();
@@ -21,20 +22,23 @@ export async function generateMetadata({
   const post = await getPostBySlug(slug);
   if (!post) return { title: 'Post Not Found | Telly Filmy' };
 
-  const baseUrl = 'https://www.tellyfilmy.com';
-  const url = `${baseUrl}/posts/${post.slug}`;
-  const images = post.images?.length ? post.images : [post.imageUrl];
-  const title = post.metaTitle ? `${post.metaTitle} | Telly Filmy` : `${post.title} | Telly Filmy`;
-  const description = post.metaDescription || post.excerpt;
+  const url = preferredCanonical(post.canonicalUrl, `${SITE_URL}/posts/${post.slug}`);
+  const images = (post.images?.length ? post.images : [post.imageUrl]).filter(
+    (img): img is string => typeof img === 'string' && img.length > 0
+  );
+  const shareImages = images.length > 0 ? images : ['/logo.png'];
+  const title = withBrandTitle(post.metaTitle || post.title);
+  const socialTitle = (post.metaTitle || post.title).replace(/\s*\|\s*Telly\s*Filmy\s*$/i, '').trim() || post.title;
+  const description = metaDescription(post.metaDescription || post.excerpt, post.title);
   const keywords = [post.focusKeyword, post.category, ...(post.tags || [])].filter(Boolean) as string[];
 
   return {
-    title,
+    title: { absolute: title },
     description,
     keywords: keywords.length > 0 ? keywords : ['entertainment', 'bollywood', 'tv serials', 'news'],
     alternates: { canonical: url },
     openGraph: {
-      title: post.metaTitle || post.title,
+      title: socialTitle,
       description,
       url,
       siteName: 'Telly Filmy',
@@ -44,8 +48,8 @@ export async function generateMetadata({
       authors: [post.author?.name || 'Telly Filmy'],
       section: post.category || 'Entertainment',
       tags: post.tags || [],
-      images: images.map((img: string) => ({
-        url: img.startsWith('http') ? img : `${baseUrl}${img}`,
+      images: shareImages.map((img: string) => ({
+        url: img.startsWith('http') ? img : `${SITE_URL}${img}`,
         width: 1200,
         height: 630,
         alt: post.title,
@@ -53,10 +57,10 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.metaTitle || post.title,
+      title: socialTitle,
       description,
-      images: images.map((img: string) => (img.startsWith('http') ? img : `${baseUrl}${img}`)),
-      creator: '@TellyFilmy',
+      images: shareImages.map((img: string) => (img.startsWith('http') ? img : `${SITE_URL}${img}`)),
+      creator: '@telly_filmy',
     },
     robots: {
       index: true,
@@ -89,14 +93,14 @@ export default async function PostPage({
   const categoryInfo = findCategoryBySlug(categorySlug);
 
   const breadcrumbs = [
-    { name: 'Home', item: 'https://www.tellyfilmy.com' },
-    { name: categoryInfo.name, item: `https://www.tellyfilmy.com/category/${categorySlug}` },
-    { name: post.title, item: `https://www.tellyfilmy.com/posts/${post.slug}` },
+    { name: 'Home', item: SITE_URL },
+    { name: categoryInfo.name, item: `${SITE_URL}/category/${categorySlug}` },
+    { name: post.title, item: `${SITE_URL}/posts/${post.slug}` },
   ];
 
   return (
     <>
-      <ArticleJsonLd post={post} url={`https://www.tellyfilmy.com/posts/${post.slug}`} />
+      <ArticleJsonLd post={post} url={`${SITE_URL}/posts/${post.slug}`} />
       <BreadcrumbJsonLd items={breadcrumbs} />
       <SinglePostContent initialPost={post} initialPosts={allPosts} trendingStories={trendingStories} />
     </>

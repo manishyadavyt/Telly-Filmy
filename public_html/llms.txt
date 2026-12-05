@@ -1,0 +1,37 @@
+# Telly Filmy
+
+> Telly Filmy publishes entertainment news: Bollywood, Indian TV serials, reality TV, Bhojpuri cinema, OTT releases and trending entertainment stories.
+
+This file is a guide for AI crawlers. It does not replace robots.txt, the XML sitemap, or structured data.
+
+## Public sections
+
+- Home: https://www.tellyfilmy.com
+- All articles: https://www.tellyfilmy.com/posts
+- About: https://www.tellyfilmy.com/about
+- Contact: https://www.tellyfilmy.com/contact
+- Privacy policy: https://www.tellyfilmy.com/privacy-policy
+- Terms: https://www.tellyfilmy.com/terms
+
+## Topics
+
+- Bollywood: https://www.tellyfilmy.com/category/bollywood
+- TV Serials: https://www.tellyfilmy.com/category/tv-serials
+- Reality TV: https://www.tellyfilmy.com/category/reality-tv
+- Entertainment: https://www.tellyfilmy.com/category/entertainment
+- Bhojpuri: https://www.tellyfilmy.com/category/bhojpuri
+- Media and marketing: https://www.tellyfilmy.com/category/media-marketing
+- Business: https://www.tellyfilmy.com/category/business
+- OTT: https://www.tellyfilmy.com/category/ott
+- Trending: https://www.tellyfilmy.com/category/trending
+
+## Feeds
+
+- Sitemap: https://www.tellyfilmy.com/sitemap.xml
+- RSS: https://www.tellyfilmy.com/feed.xml
+
+## Notes
+
+- Article URLs use https://www.tellyfilmy.com/posts/{slug}
+- Only published public pages are listed here.
+- Admin, drafts and private endpoints are not included.

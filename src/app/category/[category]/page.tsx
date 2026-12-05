@@ -2,8 +2,9 @@
 import { getPosts } from '@/lib/data';
 import { findCategoryBySlug, CATEGORY_LIST } from '@/lib/categories';
 import { CategoryFeed } from '@/components/category-feed';
-import { BreadcrumbJsonLd } from '@/components/json-ld';
+import { BreadcrumbJsonLd, CollectionPageJsonLd } from '@/components/json-ld';
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 export async function generateStaticParams() {
   return CATEGORY_LIST.map((cat) => ({
@@ -18,17 +19,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { category } = await params;
   const cat = findCategoryBySlug(category);
-  const canonicalUrl = `https://www.tellyfilmy.com/category/${cat.slug}`;
+  const canonicalUrl = `${SITE_URL}/category/${cat.slug}`;
+  const title = `${cat.name} News & Latest Updates | Telly Filmy`;
 
   return {
-    title: `${cat.name} News & Latest Entertainment Updates | Telly Filmy`,
+    title: { absolute: title },
     description: cat.description,
     keywords: [cat.name, 'news', 'entertainment', 'tv serials', 'bollywood', 'updates', 'trending'],
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${cat.name} – Telly Filmy`,
+      title,
       description: cat.description,
       url: canonicalUrl,
       siteName: 'Telly Filmy',
@@ -44,7 +46,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${cat.name} – Telly Filmy`,
+      title,
       description: cat.description,
       images: ['/logo.png'],
     },
@@ -71,15 +73,16 @@ export default async function CategoryPage({
   const allPosts = await getPosts();
 
   const breadcrumbs = [
-    { name: 'Home', item: 'https://www.tellyfilmy.com' },
+    { name: 'Home', item: SITE_URL },
     {
       name: cat.name,
-      item: `https://www.tellyfilmy.com/category/${cat.slug}`,
+      item: `${SITE_URL}/category/${cat.slug}`,
     },
   ];
 
   return (
     <>
+      <CollectionPageJsonLd name={cat.name} description={cat.description} url={`${SITE_URL}/category/${cat.slug}`} />
       <BreadcrumbJsonLd items={breadcrumbs} />
       <CategoryFeed initialPosts={allPosts} category={cat} />
     </>

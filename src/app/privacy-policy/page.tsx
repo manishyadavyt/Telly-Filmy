@@ -4,7 +4,7 @@ import { Shield } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Telly Filmy',
+  title: { absolute: 'Privacy Policy | Telly Filmy' },
   description:
     'Privacy Policy for Telly Filmy. Learn how we handle your personal data, cookies, and protect user privacy.',
   alternates: {

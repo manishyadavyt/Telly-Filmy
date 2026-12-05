@@ -5,10 +5,20 @@
  * Serves dynamic content and client-side SPA hydration for newly published articles.
  */
 
+require_once __DIR__ . '/seo-meta.php';
+
 // Disable all caching for dynamic route resolution
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('Expires: 0');
+
+// One preferred host. Static files are redirected in .htaccess; this covers PHP routes.
+$host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
+if ($host === 'tellyfilmy.com') {
+    $target = 'https://www.tellyfilmy.com' . ($_SERVER['REQUEST_URI'] ?? '/');
+    header('Location: ' . $target, true, 301);
+    exit;
+}
 
 $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
 $path = parse_url($requestUri, PHP_URL_PATH);
@@ -98,33 +108,68 @@ if (preg_match('#^posts/([a-zA-Z0-9_-]+)$#', $path, $matches)) {
     }
 
     if ($foundPost && $spaShell) {
-        // Inject dynamic metadata into the SPA shell so SEO crawlers, WhatsApp, and browsers see real meta tags
-        $title = htmlspecialchars($foundPost['metaTitle'] ?? $foundPost['title'] . ' | Telly Filmy');
-        $desc = htmlspecialchars($foundPost['metaDescription'] ?? $foundPost['excerpt'] ?? '');
-        $img = htmlspecialchars($foundPost['imageUrl'] ?? '/logo.png');
-        if (!preg_match('#^https?://#i', $img)) {
-            $img = 'https://www.tellyfilmy.com' . $img;
-        }
-        $postUrl = 'https://www.tellyfilmy.com/posts/' . htmlspecialchars($slug);
-
-        $spaShell = preg_replace('#<title>.*?</title>#is', '<title>' . $title . '</title>', $spaShell, 1);
-        $spaShell = preg_replace('#<meta property="og:title" content=".*?"#is', '<meta property="og:title" content="' . $title . '"', $spaShell, 1);
-        $spaShell = preg_replace('#<meta property="og:description" content=".*?"#is', '<meta property="og:description" content="' . $desc . '"', $spaShell, 1);
-        $spaShell = preg_replace('#<meta property="og:image" content=".*?"#is', '<meta property="og:image" content="' . $img . '"', $spaShell, 1);
-        $spaShell = preg_replace('#<meta property="og:url" content=".*?"#is', '<meta property="og:url" content="' . $postUrl . '"', $spaShell, 1);
-
         header('HTTP/1.1 200 OK');
         header('Content-Type: text/html; charset=UTF-8');
-        echo $spaShell;
+        echo tf_apply_post_seo($spaShell, $foundPost, $slug);
+        exit;
+    }
+
+    if ($spaShell) {
+        http_response_code(404);
+        header('Content-Type: text/html; charset=UTF-8');
+        header('X-Robots-Tag: noindex, nofollow');
+        echo tf_apply_not_found($spaShell);
         exit;
     }
 }
 
-// For all other routes, serve the SPA shell with 200 OK
+// Alias category URLs (for example /category/spoilers) redirect to the canonical category.
+$categoryAliases = [
+    'bollywood' => 'bollywood',
+    'movies' => 'bollywood',
+    'cinema' => 'bollywood',
+    'tv-serials' => 'tv-serials',
+    'television' => 'tv-serials',
+    'tv' => 'tv-serials',
+    'tv-shows' => 'tv-serials',
+    'tv-serials-updates' => 'tv-serials',
+    'entertainment' => 'entertainment',
+    'celebrity-news' => 'entertainment',
+    'general' => 'entertainment',
+    'reality-tv' => 'reality-tv',
+    'reality-shows' => 'reality-tv',
+    'bhojpuri' => 'bhojpuri',
+    'bhojpuri-cinema' => 'bhojpuri',
+    'media-marketing' => 'media-marketing',
+    'marketing' => 'media-marketing',
+    'business' => 'business',
+    'finance' => 'business',
+    'industry' => 'business',
+    'ott' => 'ott',
+    'ott-releases' => 'ott',
+    'web-series' => 'ott',
+    'web-stories' => 'ott',
+    'trending' => 'trending',
+    'spoilers' => 'trending',
+    'hot' => 'trending',
+    'viral' => 'trending',
+];
+
+if (preg_match('#^category/([^/]+)$#', $path, $catMatch)) {
+    $requested = strtolower(rawurldecode($catMatch[1]));
+    $requested = trim(preg_replace('/\.html$/', '', $requested), '/');
+    if (isset($categoryAliases[$requested]) && $categoryAliases[$requested] !== $requested) {
+        header('Location: https://www.tellyfilmy.com/category/' . $categoryAliases[$requested], true, 301);
+        exit;
+    }
+}
+
+// Unknown URLs must be real 404s. A 200 homepage shell made Google treat them as duplicates.
 if ($spaShell) {
-    header('HTTP/1.1 200 OK');
+    http_response_code(404);
     header('Content-Type: text/html; charset=UTF-8');
-    echo $spaShell;
+    header('X-Robots-Tag: noindex, nofollow');
+    echo tf_apply_not_found($spaShell);
     exit;
 }
 

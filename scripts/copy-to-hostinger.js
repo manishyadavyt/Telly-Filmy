@@ -13,7 +13,7 @@ if (existsSync(outDir)) {
   });
 
   // Ensure index.php, save-posts.php, upload.php, and .htaccess are synced from root to public_html, public, and out
-  const vitalFiles = ['index.php', 'save-posts.php', 'upload.php', '.htaccess'];
+  const vitalFiles = ['index.php', 'save-posts.php', 'upload.php', '.htaccess', 'seo-meta.php'];
   vitalFiles.forEach((file) => {
     const rootSrc = path.join(rootDir, file);
     if (existsSync(rootSrc)) {

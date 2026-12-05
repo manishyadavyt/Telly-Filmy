@@ -1,77 +1,80 @@
-// src/app/sitemap.ts
 import { MetadataRoute } from 'next';
 import { getPosts } from '@/lib/data';
-import { CATEGORY_LIST } from '@/lib/categories';
+import { CATEGORY_LIST, getCategorySlug } from '@/lib/categories';
+import { SITE_URL, parsePostDate } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
+function latestOf(dates: Array<Date | undefined>): Date | undefined {
+  let latest: Date | undefined;
+  for (const date of dates) {
+    if (!date) continue;
+    if (!latest || date.getTime() > latest.getTime()) latest = date;
+  }
+  return latest;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://www.tellyfilmy.com';
-  const posts = await getPosts();
+  const posts = (await getPosts()).filter((post) => post.slug && post.title);
+  const postDates = posts.map((post) => parsePostDate(post.date));
+  const newest = latestOf(postDates);
 
-  // 1. Post URLs
   const postUrls: MetadataRoute.Sitemap = posts.map((post) => {
-    let lastModDate = new Date();
-    if (post.date) {
-      const parsed = new Date(post.date);
-      if (!isNaN(parsed.getTime())) {
-        lastModDate = parsed;
-      }
-    }
-
+    const lastModified = parsePostDate(post.date);
     return {
-      url: `${baseUrl}/posts/${post.slug}`,
-      lastModified: lastModDate,
-      changeFrequency: 'daily' as const,
+      url: `${SITE_URL}/posts/${post.slug}`,
+      changeFrequency: 'weekly',
       priority: 0.9,
+      ...(lastModified ? { lastModified } : {}),
     };
   });
 
-  // 2. Category URLs with clean kebab-case slugs
-  const categoryUrls: MetadataRoute.Sitemap = CATEGORY_LIST.map((category) => ({
-    url: `${baseUrl}/category/${category.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'daily' as const,
-    priority: 0.8,
-  }));
+  const categoryUrls: MetadataRoute.Sitemap = CATEGORY_LIST.map((category) => {
+    const lastModified = latestOf(
+      posts
+        .filter((post) => getCategorySlug(post.category) === category.slug)
+        .map((post) => parsePostDate(post.date))
+    );
+    return {
+      url: `${SITE_URL}/category/${category.slug}`,
+      changeFrequency: 'daily',
+      priority: 0.8,
+      ...(lastModified ? { lastModified } : {}),
+    };
+  });
 
-  // 3. Static Pages
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'always' as const,
-      priority: 1.0,
+      url: SITE_URL,
+      changeFrequency: 'daily',
+      priority: 1,
+      ...(newest ? { lastModified: newest } : {}),
     },
     {
-      url: `${baseUrl}/posts`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
+      url: `${SITE_URL}/posts`,
+      changeFrequency: 'daily',
       priority: 0.85,
+      ...(newest ? { lastModified: newest } : {}),
     },
     {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
+      url: `${SITE_URL}/about`,
+      changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
+      url: `${SITE_URL}/contact`,
+      changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.4,
+      url: `${SITE_URL}/privacy-policy`,
+      changeFrequency: 'yearly',
+      priority: 0.3,
     },
     {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.4,
+      url: `${SITE_URL}/terms`,
+      changeFrequency: 'yearly',
+      priority: 0.3,
     },
   ];
 

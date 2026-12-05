@@ -1,4 +1,20 @@
 DirectoryIndex index.php index.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 30 days"
+</IfModule>
 
 # ─── PREVENT CACHING FOR DYNAMIC JSON & PHP ENDPOINTS ───
 <IfModule mod_headers.c>
@@ -29,6 +45,22 @@ DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Preferred hostname. Matches canonical URLs (https://www.tellyfilmy.com).
+  # If the hosting panel already redirects the opposite way, turn that rule off.
+  RewriteCond %{HTTP_HOST} ^tellyfilmy\.com$ [NC]
+  RewriteRule ^ https://www.tellyfilmy.com%{REQUEST_URI} [L,R=301]
+
+  # Clean duplicate .html URLs created by the static export
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^ / [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # Canonical URLs have no trailing slash
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
 
   # 1. Direct access to existing files and directories
   RewriteCond %{REQUEST_FILENAME} -f [OR]

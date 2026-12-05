@@ -34,11 +34,11 @@ export const viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.tellyfilmy.com'),
   title: {
-    default: 'Telly Filmy – Entertainment News, TV Serials & Bollywood Updates',
+    default: 'Telly Filmy: Bollywood News, TV Serial Updates & OTT News',
     template: '%s | Telly Filmy',
   },
   description:
-    'Get the latest TV serial updates, spoilers, Bollywood news, web stories, and trending entertainment updates on Telly Filmy.',
+    'Get the latest Bollywood news, TV serial updates, reality show highlights, celebrity stories and OTT entertainment updates on Telly Filmy.',
   keywords: [
     'Telly Filmy',
     'TV Serials',
@@ -50,15 +50,14 @@ export const metadata: Metadata = {
     'Reality TV',
   ],
   alternates: {
-    canonical: 'https://www.tellyfilmy.com',
     types: {
       'application/rss+xml': 'https://www.tellyfilmy.com/feed.xml',
     },
   },
   openGraph: {
-    title: 'Telly Filmy – Entertainment News, TV Serials & Bollywood Updates',
+    title: 'Telly Filmy: Bollywood News, TV Serial Updates & OTT News',
     description:
-      'Latest TV serials, Bollywood news & trending entertainment stories.',
+      'Get the latest Bollywood news, TV serial updates, reality show highlights, celebrity stories and OTT entertainment updates on Telly Filmy.',
     url: 'https://www.tellyfilmy.com',
     siteName: 'Telly Filmy',
     images: [
@@ -66,7 +65,7 @@ export const metadata: Metadata = {
         url: '/logo.png',
         width: 800,
         height: 600,
-        alt: 'Telly Filmy Logo',
+        alt: 'Telly Filmy',
       },
     ],
     locale: 'en_IN',
@@ -74,10 +73,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Telly Filmy – Entertainment News & Bollywood Updates',
+    title: 'Telly Filmy: Bollywood News, TV Serial Updates & OTT News',
     description:
-      'Get the latest entertainment news, serial updates & Bollywood updates.',
+      'Get the latest Bollywood news, TV serial updates, reality show highlights, celebrity stories and OTT entertainment updates on Telly Filmy.',
     images: ['/logo.png'],
+    site: '@telly_filmy',
   },
   robots: {
     index: true,

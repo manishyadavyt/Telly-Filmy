@@ -53,7 +53,7 @@ export default function NotFound() {
             <Tv className="w-3.5 h-3.5 text-[#e11d48]" /> TV Serials
           </Link>
           <Link
-            href="/category/spoilers"
+            href="/category/trending"
             className="inline-flex items-center gap-1.5 bg-white border border-rose-100 hover:border-[#e11d48] text-slate-700 hover:text-[#e11d48] text-xs font-semibold px-4 py-2 rounded-full transition-all shadow-xs"
           >
             🔥 Trending Spoilers
@@ -69,5 +69,10 @@ export default function NotFound() {
     </main>
   );
 
-  return <LivePostView fallbackNotFound={fallbackUI} />;
+  return (
+    <>
+      <meta name="robots" content="noindex, nofollow" />
+      <LivePostView fallbackNotFound={fallbackUI} />
+    </>
+  );
 }

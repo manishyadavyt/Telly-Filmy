@@ -1,20 +1,22 @@
 import { getPosts } from '@/lib/data';
 import { AllPostsFeed } from '@/components/all-posts-feed';
-import { BreadcrumbJsonLd } from '@/components/json-ld';
+import { BreadcrumbJsonLd, CollectionPageJsonLd } from '@/components/json-ld';
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
+
+const archiveDescription =
+  'Browse every Telly Filmy article: Bollywood news, TV serial updates, reality TV, Bhojpuri stories and OTT releases.';
 
 export const metadata: Metadata = {
-  title: 'Latest Entertainment News, TV Serials & Bollywood Articles | Telly Filmy',
-  description:
-    'Browse all breaking entertainment news, TV serial spoilers, celebrity updates, and Bollywood gossips on Telly Filmy.',
+  title: { absolute: 'All Entertainment Articles | Telly Filmy' },
+  description: archiveDescription,
   alternates: {
-    canonical: 'https://www.tellyfilmy.com/posts',
+    canonical: `${SITE_URL}/posts`,
   },
   openGraph: {
-    title: 'Latest Entertainment News & Bollywood Articles | Telly Filmy',
-    description:
-      'Browse all breaking entertainment news, TV serial spoilers, celebrity updates, and Bollywood gossips on Telly Filmy.',
-    url: 'https://www.tellyfilmy.com/posts',
+    title: 'All Entertainment Articles | Telly Filmy',
+    description: archiveDescription,
+    url: `${SITE_URL}/posts`,
     siteName: 'Telly Filmy',
     type: 'website',
   },
@@ -34,12 +36,17 @@ export default async function AllPostsPage() {
   const allPosts = await getPosts();
 
   const breadcrumbs = [
-    { name: 'Home', item: 'https://www.tellyfilmy.com' },
-    { name: 'All Articles', item: 'https://www.tellyfilmy.com/posts' },
+    { name: 'Home', item: SITE_URL },
+    { name: 'All Articles', item: `${SITE_URL}/posts` },
   ];
 
   return (
     <>
+      <CollectionPageJsonLd
+        name="All Entertainment Articles"
+        description={archiveDescription}
+        url={`${SITE_URL}/posts`}
+      />
       <BreadcrumbJsonLd items={breadcrumbs} />
       <AllPostsFeed initialPosts={allPosts} />
     </>

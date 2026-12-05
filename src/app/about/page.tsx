@@ -4,7 +4,7 @@ import { Newspaper } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'About Us | Telly Filmy',
+  title: { absolute: 'About Us | Telly Filmy' },
   description:
     'Learn more about Telly Filmy – your premier portal for TV serial updates, spoilers, Bollywood news, celebrity interviews, and entertainment journalism.',
   alternates: {

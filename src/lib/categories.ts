@@ -5,6 +5,8 @@ export interface CategoryMeta {
   aliases: string[];
 }
 
+export type CategoryInfo = CategoryMeta;
+
 export const CATEGORY_LIST: CategoryMeta[] = [
   {
     name: 'Bollywood',

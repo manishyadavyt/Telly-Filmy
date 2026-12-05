@@ -3,11 +3,19 @@ import Link from 'next/link';
 import { FileText, ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | Telly Filmy',
-  description: 'Terms and conditions for using Telly Filmy entertainment portal.',
+  title: { absolute: 'Terms of Service | Telly Filmy' },
+  description: 'Terms and conditions for using the Telly Filmy entertainment website.',
   alternates: {
     canonical: 'https://www.tellyfilmy.com/terms',
   },
+  openGraph: {
+    title: 'Terms of Service | Telly Filmy',
+    description: 'Terms and conditions for using the Telly Filmy entertainment website.',
+    url: 'https://www.tellyfilmy.com/terms',
+    siteName: 'Telly Filmy',
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function TermsPage() {

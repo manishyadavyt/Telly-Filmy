@@ -178,6 +178,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex min-h-screen bg-[#0B1120] text-slate-50">
+      <meta name="robots" content="noindex, nofollow" />
       {/* Desktop sidebar */}
       <aside
         className={cn(
