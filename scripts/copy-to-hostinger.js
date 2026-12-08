@@ -36,6 +36,8 @@ if (existsSync(outDir)) {
   }
 
   console.log('✅ Successfully copied static export and dynamic endpoints to public_html/ and root');
+  process.argv.push('--fix-flight');
+  require('./fix-flight-lengths.js');
 } else {
   console.log('⚠️ out/ directory not found, skipping copy.');
 }
