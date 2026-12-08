@@ -62,6 +62,11 @@ AddDefaultCharset UTF-8
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^(.+)/$ /$1 [R=301,L]
 
+  # Stories and uploaded photos are stored outside the git folder.
+  # These rules run before "file exists" so a deploy cannot serve a stale copy.
+  RewriteRule ^posts\.json$ /posts-live.php [L]
+  RewriteRule ^uploads/([^/]+)$ /serve-upload.php?f=$1 [L,QSA]
+
   # 1. Direct access to existing files and directories
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

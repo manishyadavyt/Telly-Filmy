@@ -43,3 +43,6 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# Article text and uploads kept outside the repo on the server
+/tellyfilmy-data/

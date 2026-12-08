@@ -8,15 +8,7 @@
 // ─── CONFIG ────────────────────────────────────────────────────────────────
 define('UPLOAD_SECRET', 'tellyfilmy_upload_2024');
 
-// All candidate paths for posts.json on Hostinger
-$candidate_paths = [
-    __DIR__ . '/posts.json',
-    __DIR__ . '/public_html/posts.json',
-    __DIR__ . '/public/posts.json',
-    dirname(__DIR__) . '/public_html/posts.json',
-    dirname(__DIR__) . '/posts.json',
-    dirname(__DIR__) . '/public/posts.json',
-];
+require_once __DIR__ . '/persistent-data.php';
 
 // CORS headers
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -67,17 +59,7 @@ if (!$data || !isset($data['action'])) {
 
 $action = $data['action']; // 'add' | 'update' | 'delete'
 
-// Find the best existing posts.json to read from
-$posts = [];
-foreach ($candidate_paths as $p) {
-    if (file_exists($p) && is_readable($p)) {
-        $raw = file_get_contents($p);
-        $decoded = json_decode($raw, true);
-        if (is_array($decoded) && count($decoded) > count($posts)) {
-            $posts = $decoded;
-        }
-    }
-}
+$posts = tf_load_posts();
 
 if ($action === 'add') {
     $post = $data['post'] ?? null;
@@ -150,20 +132,7 @@ if ($action === 'add') {
 // Purge LiteSpeed server cache so all devices and CDN edges get the new content immediately
 header('X-LiteSpeed-Purge: *');
 
-// Write back to ALL existing candidate paths
-$jsonContent = json_encode($posts, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-$successCount = 0;
-
-foreach ($candidate_paths as $p) {
-    $dir = dirname($p);
-    if (is_dir($dir)) {
-        $w = @file_put_contents($p, $jsonContent);
-        if ($w !== false) {
-            @chmod($p, 0666);
-            $successCount++;
-        }
-    }
-}
+$successCount = tf_save_posts($posts) ? 1 : 0;
 
 if ($successCount === 0) {
     http_response_code(500);

@@ -8,7 +8,8 @@
 // ─── CONFIG ────────────────────────────────────────────────────────────────
 define('UPLOAD_SECRET', 'tellyfilmy_upload_2024');
 define('MAX_FILE_SIZE', 10 * 1024 * 1024); // 10 MB max
-define('UPLOAD_DIR', __DIR__ . '/uploads/');
+require_once __DIR__ . '/persistent-data.php';
+define('UPLOAD_DIR', tf_uploads_dir() . DIRECTORY_SEPARATOR);
 define('UPLOAD_URL', 'https://www.tellyfilmy.com/uploads/');
 define('ALLOWED_TYPES', ['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 // ───────────────────────────────────────────────────────────────────────────

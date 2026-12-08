@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/seo-meta.php';
+require_once __DIR__ . '/persistent-data.php';
 
 // Disable all caching for dynamic route resolution
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -24,25 +25,7 @@ $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
 $path = parse_url($requestUri, PHP_URL_PATH);
 $path = trim($path, '/');
 
-// Candidate locations for posts.json
-$candidateJsonPaths = [
-    __DIR__ . '/posts.json',
-    __DIR__ . '/public_html/posts.json',
-    __DIR__ . '/public/posts.json',
-    dirname(__DIR__) . '/public_html/posts.json',
-    dirname(__DIR__) . '/posts.json',
-];
-
-$posts = [];
-foreach ($candidateJsonPaths as $p) {
-    if (file_exists($p) && is_readable($p)) {
-        $raw = @file_get_contents($p);
-        $decoded = @json_decode($raw, true);
-        if (is_array($decoded) && count($decoded) > count($posts)) {
-            $posts = $decoded;
-        }
-    }
-}
+$posts = tf_load_posts();
 
 // Check if direct static html exists
 $candidateHtmlPaths = [
